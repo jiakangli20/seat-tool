@@ -21,6 +21,7 @@ const unassignedIds = ref<Set<string>>(new Set())
 const assignments = ref<AssignmentMap>({})
 const hoveredSeatId = ref<string | null>(null)
 const draggingGuestId = ref<string | null>(null)
+const dragSourceSeatKey = ref<string | null>(null)
 const guestListRef = ref<HTMLElement | null>(null)
 
 const addDialogOpen = ref(false)
@@ -139,6 +140,7 @@ function onDragStartFromSeat(row: number, col: number, e: any) {
   const guestId = assignments.value[k]
   if (!guestId) return
   draggingGuestId.value = guestId
+  dragSourceSeatKey.value = k
   
   // 创建拖拽效果
   if (e?.evt) {
@@ -166,9 +168,41 @@ function onDragStartFromSeat(row: number, col: number, e: any) {
             ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
           unassignGuest(guestId)
           ElMessage.success('已取消分配')
+          draggingGuestId.value = null
+          dragSourceSeatKey.value = null
+          return
         }
       }
+      
+      // 检查是否拖到了另一个座位
+      const stageEl = (stageRef.value?.getNode?.() as any)?.container?.() as HTMLElement | undefined
+      if (stageEl) {
+        const stageRect = stageEl.getBoundingClientRect()
+        const x = ev.clientX - stageRect.left
+        const y = ev.clientY - stageRect.top
+        const targetSeat = findSeatByPoint(x, y)
+        if (targetSeat) {
+          const targetKey = seatKey(targetSeat.row, targetSeat.col)
+          // 如果拖到不同座位，则移动人员
+          if (targetKey !== dragSourceSeatKey.value) {
+            // 如果目标座位已有人员，先将其放回未分配列表
+            const existingGuestId = assignments.value[targetKey]
+            if (existingGuestId) {
+              unassignedIds.value.add(existingGuestId)
+            }
+            // 将人员从原座位移除
+            if (dragSourceSeatKey.value) {
+              delete assignments.value[dragSourceSeatKey.value]
+            }
+            // 分配到新座位
+            assignments.value[targetKey] = guestId
+            ElMessage.success(`已移动到 ${targetSeat.row}排${targetSeat.col}座`)
+          }
+        }
+      }
+      
       draggingGuestId.value = null
+      dragSourceSeatKey.value = null
     }
     
     document.addEventListener('mousemove', moveHandler)
@@ -290,6 +324,24 @@ function confirmAdd() {
   guestList.value.unshift(g)
   unassignedIds.value.add(g.id)
   addDialogOpen.value = false
+}
+
+function deleteGuest(guestId: string) {
+  // 先取消分配（如果已分配）
+  for (const [k, gid] of Object.entries(assignments.value)) {
+    if (gid === guestId) {
+      delete assignments.value[k]
+      break
+    }
+  }
+  // 从未分配集合中移除
+  unassignedIds.value.delete(guestId)
+  // 从列表中移除
+  const idx = guestList.value.findIndex((g) => g.id === guestId)
+  if (idx > -1) {
+    guestList.value.splice(idx, 1)
+  }
+  ElMessage.success('已删除参会人')
 }
 
 function exportExcel() {
@@ -434,10 +486,13 @@ function exportPng() {
                 :key="g.id"
                 draggable="true"
                 @dragstart="() => onDragStartGuest(g.id)"
-                style="border: 1px solid #334155; border-radius: 8px; padding: 8px; background: linear-gradient(135deg, #1e293b, #0f172a); cursor: grab"
+                style="border: 1px solid #334155; border-radius: 8px; padding: 8px; background: linear-gradient(135deg, #1e293b, #0f172a); cursor: grab; display: flex; justify-content: space-between; align-items: center"
               >
-                <div style="font-weight: 600; font-size: 13px; color: #f1f5f9">{{ g.name }}</div>
-                <div style="font-size: 12px; color: #06b6d4">{{ g.cardText }}</div>
+                <div>
+                  <div style="font-weight: 600; font-size: 13px; color: #f1f5f9">{{ g.name }}</div>
+                  <div style="font-size: 12px; color: #06b6d4">{{ g.cardText }}</div>
+                </div>
+                <el-button size="small" type="danger" text @click.stop="deleteGuest(g.id)" style="--el-button-text-color: #ef4444; --el-button-hover-text-color: #dc2626; padding: 4px; min-height: auto;">删除</el-button>
               </div>
             </div>
 
@@ -449,10 +504,13 @@ function exportPng() {
                     :key="g.id"
                     draggable="true"
                     @dragstart="() => onDragStartGuest(g.id)"
-                    style="border: 1px solid #334155; border-radius: 8px; padding: 8px; background: linear-gradient(135deg, #1e293b, #0f172a); cursor: grab"
+                    style="border: 1px solid #334155; border-radius: 8px; padding: 8px; background: linear-gradient(135deg, #1e293b, #0f172a); cursor: grab; display: flex; justify-content: space-between; align-items: center"
                   >
-                    <div style="font-weight: 600; font-size: 13px; color: #f1f5f9">{{ g.name }}</div>
-                    <div style="font-size: 12px; color: #06b6d4">{{ g.cardText }}</div>
+                    <div>
+                      <div style="font-weight: 600; font-size: 13px; color: #f1f5f9">{{ g.name }}</div>
+                      <div style="font-size: 12px; color: #06b6d4">{{ g.cardText }}</div>
+                    </div>
+                    <el-button size="small" type="danger" text @click.stop="deleteGuest(g.id)" style="--el-button-text-color: #ef4444; --el-button-hover-text-color: #dc2626; padding: 4px; min-height: auto;">删除</el-button>
                   </div>
                 </div>
               </el-collapse-item>

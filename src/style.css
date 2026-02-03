@@ -153,6 +153,9 @@ body::before {
 
 .el-button {
   transition: all 0.3s ease !important;
+  background: #334155 !important;
+  border-color: #475569 !important;
+  color: #e2e8f0 !important;
 }
 
 .el-button--primary {
@@ -163,6 +166,20 @@ body::before {
 .el-button--primary:hover {
   box-shadow: 0 0 20px var(--tech-cyan-glow) !important;
   transform: translateY(-1px) !important;
+}
+
+.el-button.is-disabled,
+.el-button.is-disabled:hover,
+.el-button.is-disabled:focus,
+.el-button.is-disabled:active,
+.el-button--default.is-disabled,
+.el-button--default.is-disabled:hover,
+.el-button--default.is-disabled:focus,
+.el-button--default.is-disabled:active {
+  background: #334155 !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+  opacity: 0.8 !important;
 }
 
 .el-input__wrapper {
