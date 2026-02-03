@@ -1,0 +1,183 @@
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: #e2e8f0;
+  background-color: #0a0f1c;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* AI Tech Theme Colors */
+  --tech-bg-primary: #0a0f1c;
+  --tech-bg-secondary: #111827;
+  --tech-bg-card: #1e293b;
+  --tech-bg-hover: #334155;
+  
+  --tech-cyan: #06b6d4;
+  --tech-cyan-glow: rgba(6, 182, 212, 0.5);
+  --tech-blue: #3b82f6;
+  --tech-blue-glow: rgba(59, 130, 246, 0.5);
+  --tech-purple: #8b5cf6;
+  --tech-purple-glow: rgba(139, 92, 246, 0.5);
+  --tech-green: #10b981;
+  
+  --tech-text-primary: #f1f5f9;
+  --tech-text-secondary: #94a3b8;
+  --tech-text-muted: #64748b;
+  
+  --tech-border: #334155;
+  --tech-border-glow: rgba(6, 182, 212, 0.3);
+}
+
+a {
+  font-weight: 500;
+  color: var(--tech-cyan);
+  text-decoration: inherit;
+}
+a:hover {
+  color: #22d3ee;
+  text-shadow: 0 0 10px var(--tech-cyan-glow);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0f1c 0%, #111827 50%, #0f172a 100%);
+  background-attachment: fixed;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  color: var(--tech-text-primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+button:hover {
+  border-color: var(--tech-cyan);
+  box-shadow: 0 0 15px var(--tech-cyan-glow);
+  transform: translateY(-1px);
+}
+button:focus,
+button:focus-visible {
+  outline: 2px solid var(--tech-cyan);
+  outline-offset: 2px;
+}
+
+.card {
+  padding: 2em;
+  background: var(--tech-bg-card);
+  border: 1px solid var(--tech-border);
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* Animated background grid */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--tech-bg-secondary);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--tech-cyan), var(--tech-blue));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #22d3ee, #60a5fa);
+}
+
+/* Tech glow animation */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 5px var(--tech-cyan-glow); }
+  50% { box-shadow: 0 0 20px var(--tech-cyan-glow), 0 0 40px var(--tech-blue-glow); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Element Plus dark theme overrides */
+.el-card {
+  background: var(--tech-bg-card) !important;
+  border: 1px solid var(--tech-border) !important;
+  border-radius: 12px !important;
+}
+
+.el-card__header {
+  border-bottom: 1px solid var(--tech-border) !important;
+  color: var(--tech-text-primary) !important;
+}
+
+.el-button {
+  transition: all 0.3s ease !important;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, var(--tech-cyan), var(--tech-blue)) !important;
+  border: none !important;
+}
+
+.el-button--primary:hover {
+  box-shadow: 0 0 20px var(--tech-cyan-glow) !important;
+  transform: translateY(-1px) !important;
+}
+
+.el-input__wrapper {
+  background: var(--tech-bg-secondary) !important;
+  border: 1px solid var(--tech-border) !important;
+  box-shadow: none !important;
+}
+
+.el-input__wrapper:hover,
+.el-input__wrapper.is-focus {
+  border-color: var(--tech-cyan) !important;
+  box-shadow: 0 0 10px var(--tech-cyan-glow) !important;
+}
+
+.el-alert {
+  background: rgba(6, 182, 212, 0.1) !important;
+  border: 1px solid rgba(6, 182, 212, 0.3) !important;
+}
